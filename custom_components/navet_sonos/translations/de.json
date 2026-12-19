@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Szenen, Gruppen, Durchsagen und Zeitpläne für dein Sonos-System. Die integrierte Sonos-Integration muss bereits eingerichtet sein.",
+        "data": {
+          "default_tts": "Standard-TTS-Engine",
+          "language": "Sprachausgabe-Sprache (leer = Sprache von Home Assistant)",
+          "announce_volume": "Standardlautstärke für Durchsagen",
+          "panel": "Sonos-Panel in der Seitenleiste anzeigen",
+          "panel_title": "Titel in der Seitenleiste",
+          "excluded_players": "Diese Lautsprecher ausblenden"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos ist bereits eingerichtet.",
+      "no_sonos": "Richte zuerst die integrierte Sonos-Integration ein."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet-Sonos-Optionen",
+        "data": {
+          "default_tts": "Standard-TTS-Engine",
+          "language": "Sprachausgabe-Sprache (leer = Sprache von Home Assistant)",
+          "announce_volume": "Standardlautstärke für Durchsagen",
+          "panel": "Sonos-Panel in der Seitenleiste anzeigen",
+          "panel_title": "Titel in der Seitenleiste",
+          "excluded_players": "Diese Lautsprecher ausblenden"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Alle auf denselben Wert setzen",
+        "relative": "Alle um +/- Wert ändern",
+        "proportional": "Gruppendurchschnitt setzen (Balance bleibt erhalten)"
+      }
+    }
+  }
+}

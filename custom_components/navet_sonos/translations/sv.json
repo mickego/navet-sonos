@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Scenarier, grupper, utrop och scheman för ditt Sonos-system. Den inbyggda Sonos-integrationen måste vara installerad först.",
+        "data": {
+          "default_tts": "Standard TTS-motor",
+          "language": "Talspråk (tomt = Home Assistants språk)",
+          "announce_volume": "Standardvolym för utrop",
+          "panel": "Visa Sonos-panel i sidomenyn",
+          "panel_title": "Titel i sidomenyn",
+          "excluded_players": "Dölj dessa högtalare"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos är redan installerat.",
+      "no_sonos": "Installera först den inbyggda Sonos-integrationen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Sonos-inställningar",
+        "data": {
+          "default_tts": "Standard TTS-motor",
+          "language": "Talspråk (tomt = Home Assistants språk)",
+          "announce_volume": "Standardvolym för utrop",
+          "panel": "Visa Sonos-panel i sidomenyn",
+          "panel_title": "Titel i sidomenyn",
+          "excluded_players": "Dölj dessa högtalare"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Sätt alla till samma värde",
+        "relative": "Ändra alla med +/- värde",
+        "proportional": "Sätt gruppens snitt (behåller balansen)"
+      }
+    }
+  }
+}

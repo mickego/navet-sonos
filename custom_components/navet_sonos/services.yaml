@@ -1,0 +1,175 @@
+activate_scene:
+  fields:
+    scene:
+      required: true
+      example: "Morgon"
+      selector:
+        text:
+    skip_speech:
+      default: false
+      selector:
+        boolean:
+activate_group:
+  fields:
+    group:
+      required: true
+      example: "Nedervåning"
+      selector:
+        text:
+group:
+  fields:
+    coordinator:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+    members:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    exclusive:
+      default: true
+      selector:
+        boolean:
+ungroup:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+ungroup_all:
+party_mode:
+  fields:
+    coordinator:
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+pause_all:
+group_volume:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    mode:
+      default: proportional
+      selector:
+        select:
+          options: [set, relative, proportional]
+          translation_key: group_volume_mode
+    value:
+      required: true
+      selector:
+        number:
+          min: -100
+          max: 100
+          mode: box
+announce:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    message:
+      example: "Klockan är {{ now().strftime('%H:%M') }}"
+      selector:
+        text:
+          multiline: true
+    parts:
+      description: List of speech parts (text, entity, template, time, date, greeting, weather).
+      selector:
+        object:
+    volume:
+      selector:
+        number:
+          min: 0
+          max: 100
+    tts_entity:
+      selector:
+        entity:
+          domain: tts
+    language:
+      selector:
+        text:
+    media_id:
+      selector:
+        text:
+snapshot_scene:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    entity_id:
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+sleep_timer:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    minutes:
+      required: true
+      default: 30
+      selector:
+        number:
+          min: 1
+          max: 720
+          mode: box
+    fade_seconds:
+      default: 30
+      selector:
+        number:
+          min: 0
+          max: 600
+          mode: box
+cancel_sleep_timer:
+  fields:
+    entity_id:
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+start_timer:
+  fields:
+    scene:
+      required: true
+      selector:
+        text:
+    minutes:
+      required: true
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 1440
+          mode: box
+cancel_timers:
+run_schedule:
+  fields:
+    schedule:
+      required: true
+      selector:
+        text:

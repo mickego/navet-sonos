@@ -1,0 +1,38 @@
+# Navet Sonos - example dashboard (raw configuration editor)
+# Open your dashboard -> three dots -> Edit -> three dots -> "Raw configuration editor"
+# and paste the view(s) you like under "views:".
+title: Sonos
+views:
+  # 1) One full-screen view with everything in tabs
+  - title: Sonos
+    path: sonos
+    icon: mdi:speaker-multiple
+    panel: true
+    cards:
+      - type: custom:navet-sonos-card
+        tabs: [overview, scenes, rooms, now, browse, schedule]
+        default_tab: overview
+
+  # 2) A phone-friendly view built from individual cards
+  - title: Sonos quick
+    path: sonos-quick
+    icon: mdi:play-box-multiple
+    cards:
+      - type: custom:navet-sonos-scenes-card
+        style: compact          # tiles | compact | list
+        columns: 2
+      - type: custom:navet-sonos-player-card
+      - type: custom:navet-sonos-rooms-card
+
+  # 3) Wall tablet: big scene tiles + player, no editing buttons
+  - title: Sonos wall
+    path: sonos-wall
+    icon: mdi:tablet-dashboard
+    cards:
+      - type: custom:navet-sonos-scenes-card
+        title: Music
+        show_edit: false
+        scenes: [morning, dinner, party]   # scene ids, empty = all
+      - type: custom:navet-sonos-player-card
+        entity: media_player.living_room    # always show this speaker's group
+        accent: "#ff7a59"

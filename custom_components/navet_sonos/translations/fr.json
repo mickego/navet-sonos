@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Scènes, groupes, annonces et plannings pour votre système Sonos. L’intégration Sonos native doit déjà être configurée.",
+        "data": {
+          "default_tts": "Moteur TTS par défaut",
+          "language": "Langue de la voix (vide = langue de Home Assistant)",
+          "announce_volume": "Volume d’annonce par défaut",
+          "panel": "Afficher le panneau Sonos dans la barre latérale",
+          "panel_title": "Titre dans la barre latérale",
+          "excluded_players": "Masquer ces enceintes"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos est déjà configuré.",
+      "no_sonos": "Configurez d’abord l’intégration Sonos native."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options de Navet Sonos",
+        "data": {
+          "default_tts": "Moteur TTS par défaut",
+          "language": "Langue de la voix (vide = langue de Home Assistant)",
+          "announce_volume": "Volume d’annonce par défaut",
+          "panel": "Afficher le panneau Sonos dans la barre latérale",
+          "panel_title": "Titre dans la barre latérale",
+          "excluded_players": "Masquer ces enceintes"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Tout régler sur la même valeur",
+        "relative": "Modifier tout de +/- une valeur",
+        "proportional": "Régler la moyenne du groupe (conserve l’équilibre)"
+      }
+    }
+  }
+}

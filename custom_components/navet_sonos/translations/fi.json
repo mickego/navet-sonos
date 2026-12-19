@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Skenaariot, ryhmät, kuulutukset ja aikataulut Sonos-järjestelmääsi varten. Sisäänrakennettu Sonos-integraatio on asennettava ensin.",
+        "data": {
+          "default_tts": "Oletus-TTS-moottori",
+          "language": "Puhekieli (tyhjä = Home Assistantin kieli)",
+          "announce_volume": "Kuulutusten oletusäänenvoimakkuus",
+          "panel": "Näytä Sonos-paneeli sivupalkissa",
+          "panel_title": "Otsikko sivupalkissa",
+          "excluded_players": "Piilota nämä kaiuttimet"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos on jo asennettu.",
+      "no_sonos": "Asenna ensin sisäänrakennettu Sonos-integraatio."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Sonos -asetukset",
+        "data": {
+          "default_tts": "Oletus-TTS-moottori",
+          "language": "Puhekieli (tyhjä = Home Assistantin kieli)",
+          "announce_volume": "Kuulutusten oletusäänenvoimakkuus",
+          "panel": "Näytä Sonos-paneeli sivupalkissa",
+          "panel_title": "Otsikko sivupalkissa",
+          "excluded_players": "Piilota nämä kaiuttimet"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Aseta kaikki samaan arvoon",
+        "relative": "Muuta kaikkia +/- arvolla",
+        "proportional": "Aseta ryhmän keskiarvo (säilyttää tasapainon)"
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Scenarios, groups, announcements and schedules for your Sonos system. The built-in Sonos integration must already be set up.",
+        "data": {
+          "default_tts": "Default TTS engine",
+          "language": "Speech language (empty = Home Assistant language)",
+          "announce_volume": "Default announcement volume",
+          "panel": "Show Sonos panel in the sidebar",
+          "panel_title": "Sidebar title",
+          "excluded_players": "Hide these speakers"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos is already set up.",
+      "no_sonos": "Set up the built-in Sonos integration first."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Sonos options",
+        "data": {
+          "default_tts": "Default TTS engine",
+          "language": "Speech language (empty = Home Assistant language)",
+          "announce_volume": "Default announcement volume",
+          "panel": "Show Sonos panel in the sidebar",
+          "panel_title": "Sidebar title",
+          "excluded_players": "Hide these speakers"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Set all to the same value",
+        "relative": "Change all by +/- value",
+        "proportional": "Set group average (keeps balance)"
+      }
+    }
+  }
+}

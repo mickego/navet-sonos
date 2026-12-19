@@ -1,0 +1,46 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Navet Sonos",
+        "description": "Scener, grupper, udråb og tidsplaner til dit Sonos-system. Den indbyggede Sonos-integration skal være installeret først.",
+        "data": {
+          "default_tts": "Standard TTS-motor",
+          "language": "Talesprog (tom = Home Assistants sprog)",
+          "announce_volume": "Standardlydstyrke for udråb",
+          "panel": "Vis Sonos-panel i sidemenuen",
+          "panel_title": "Titel i sidemenuen",
+          "excluded_players": "Skjul disse højttalere"
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Navet Sonos er allerede installeret.",
+      "no_sonos": "Installér først den indbyggede Sonos-integration."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Navet Sonos-indstillinger",
+        "data": {
+          "default_tts": "Standard TTS-motor",
+          "language": "Talesprog (tom = Home Assistants sprog)",
+          "announce_volume": "Standardlydstyrke for udråb",
+          "panel": "Vis Sonos-panel i sidemenuen",
+          "panel_title": "Titel i sidemenuen",
+          "excluded_players": "Skjul disse højttalere"
+        }
+      }
+    }
+  },
+  "selector": {
+    "group_volume_mode": {
+      "options": {
+        "set": "Sæt alle til samme værdi",
+        "relative": "Ændr alle med +/- værdi",
+        "proportional": "Sæt gruppens gennemsnit (bevarer balancen)"
+      }
+    }
+  }
+}
