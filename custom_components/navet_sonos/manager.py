@@ -87,6 +87,37 @@ def radio_uri(url: str, ha_host: str | None = None) -> str | None:
     return f"{scheme}://{rest}"
 
 
+PLAYLIST_TYPES = ("audio/x-scpls", "application/pls+xml", "audio/x-mpegurl", "audio/mpegurl", "video/x-ms-asf", "application/x-mpegurl-text")
+
+
+def parse_playlist(text: str) -> str | None:
+    """Return the first stream URL in a .pls / .m3u / .asx playlist."""
+    import re
+
+    for line in text.splitlines():
+        line = line.strip()
+        m = re.match(r"(?i)^file\d*\s*=\s*(https?://\S+)", line)  # pls
+        if m:
+            return m.group(1)
+        if line.startswith(("http://", "https://")):  # m3u
+            return line
+    m = re.search(r"(?i)<ref[^>]+href\s*=\s*[\"'](https?://[^\"']+)", text)  # asx
+    return m.group(1) if m else None
+
+
+def is_stream_candidate(url: str, ha_host: str | None = None) -> bool:
+    try:
+        parsed = urlparse(url.strip())
+    except ValueError:
+        return False
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("http", "https") or not host:
+        return False
+    if any(host == h or host.endswith("." + h) for h in SHARE_HOSTS):
+        return False
+    return not (ha_host and host == ha_host.lower())
+
+
 class NavetSonosManager:
     """Owns all runtime behaviour of the integration."""
 
@@ -553,14 +584,51 @@ class NavetSonosManager:
         base: dict[str, Any] = {"entity_id": entity_id, "media_content_id": media_id, "media_content_type": media_type or "music"}
         if enqueue:
             base["enqueue"] = enqueue
-        radio = radio_uri(media_id, self._ha_host()) if (media_type or "music") in ("music", "") and not enqueue else None
-        if radio:
+        ha_host = self._ha_host()
+        if (media_type or "music") in ("music", "") and not enqueue and is_stream_candidate(media_id, ha_host):
+            resolved = await self._resolve_stream(media_id)
+            radio = radio_uri(resolved, ha_host)
+            errors: list[str] = []
+            if radio:
+                try:
+                    await self._call("media_player", "play_media", {**base, "media_content_id": radio})
+                    return
+                except HomeAssistantError as err:
+                    errors.append(f"{radio}: {err}")
+                    _LOGGER.warning("Radio URI %s failed: %s", radio, err)
             try:
-                await self._call("media_player", "play_media", {**base, "media_content_id": radio})
-                return
+                await self._call("media_player", "play_media", {**base, "media_content_id": resolved})
             except HomeAssistantError as err:
-                _LOGGER.debug("Radio URI %s failed (%s), retrying as plain URL", radio, err)
+                errors.append(f"{resolved}: {err}")
+                raise HomeAssistantError("Could not play stream. " + " | ".join(errors)) from err
+            return
         await self._call("media_player", "play_media", base)
+
+    async def _resolve_stream(self, url: str) -> str:
+        """Follow redirects and unpack playlist files (.pls/.m3u/.asx) to the real stream URL."""
+        import aiohttp
+
+        from homeassistant.helpers.aiohttp_client import async_get_clientsession
+
+        try:
+            session = async_get_clientsession(self.hass)
+            headers = {"Icy-MetaData": "0", "User-Agent": "Mozilla/5.0 (NavetSonos)"}
+            timeout = aiohttp.ClientTimeout(total=8, sock_connect=5)
+            for _ in range(3):  # a playlist may point at another playlist
+                async with session.get(url, headers=headers, timeout=timeout, allow_redirects=True) as resp:
+                    final = str(resp.url)
+                    ctype = (resp.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+                    path = resp.url.path.lower()
+                    if ctype in PLAYLIST_TYPES or path.endswith((".pls", ".m3u", ".asx")):
+                        body = (await resp.content.read(65536)).decode("utf-8", errors="ignore")
+                        inner = parse_playlist(body)
+                        if inner:
+                            url = inner
+                            continue
+                    return final
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Could not resolve stream %s: %r", url, err)
+        return url
 
     async def _apply_source(self, scene: dict[str, Any], coordinator: str) -> None:
         src = scene["source"]

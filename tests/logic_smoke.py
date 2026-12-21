@@ -75,6 +75,21 @@ async def main():
     assert pms[0][2].get("announce") and not pms[-1][2].get("announce")
     assert pms[-1][2]["media_content_id"] == "x-rincon-mp3radio://stream.example.se/p3.mp3" and pms[-1][2]["entity_id"] == ids[0]
 
+    # stream resolving: playlist + redirect against a local server
+    from aiohttp import web
+    async def pls(request): return web.Response(text="[playlist]\nFile1=http://127.0.0.1:%d/live\n" % request.app["port"], content_type="audio/x-scpls")
+    async def redirect(request): raise web.HTTPFound("/live")
+    async def live(request): return web.Response(body=b"\x00" * 10, content_type="audio/aacp")
+    app = web.Application(); app.router.add_get("/p4.pls", pls); app.router.add_get("/go", redirect); app.router.add_get("/live", live)
+    runner = web.AppRunner(app); await runner.setup(); site = web.TCPSite(runner, "127.0.0.1", 0); await site.start()
+    port = site._server.sockets[0].getsockname()[1]; app["port"] = port
+    import aiohttp, homeassistant.helpers.aiohttp_client as _ac
+    _sess = aiohttp.ClientSession(); _ac.async_get_clientsession = lambda hass: _sess  # bare test hass has no 'network' component
+    r1 = await mgr._resolve_stream(f"http://127.0.0.1:{port}/p4.pls"); r2 = await mgr._resolve_stream(f"http://127.0.0.1:{port}/go")
+    print("resolved:", r1, r2)
+    assert r1 == f"http://127.0.0.1:{port}/live" and r2 == f"http://127.0.0.1:{port}/live"
+    await _sess.close(); await runner.cleanup()
+
     # group volume
     calls.clear()
     await mgr.async_group_volume(ids, "proportional", 40)
