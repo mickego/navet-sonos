@@ -3,7 +3,7 @@
 "use strict";
 if (window.__navetSonosLoaded) return;
 window.__navetSonosLoaded = true;
-const VERSION = "1.1.2";
+const VERSION = "1.1.3";
 const DOMAIN = "navet_sonos";
 
 /* ------------------------------------------------------------------ i18n */
@@ -30,7 +30,7 @@ sv: {
   favorites_hint:"Tips: allt du sparat som Sonos-favorit (Spotify, Apple Music, TuneIn m.fl.) finns under Favoriter.", activated:"Aktiverat", saved:"Sparat", error:"Något gick fel", admin_only:"Kräver administratör",
   none_selected:"Välj minst ett rum", test_ok:"Skickat", scene_count:"scenarier", no_scenes:"Inga scenarier ännu. Skapa ditt första!", no_schedules:"Inga scheman ännu.", no_groups:"Inga sparade grupper.",
   hint_group_tap:"Tryck på ett rum för att lägga till det i gruppen.", warn_actions:"Åtgärderna kunde inte valideras", show_all:"Visa alla", hide:"Dölj", more:"Mer", transport:"Uppspelning",
-  new_group:"Ny grupp", show_on_card:"Visa på korten", config_entity:"Högtalare", config_title:"Titel", config_columns:"Kolumner", config_style:"Stil", config_tabs:"Flikar", config_edit:"Visa redigering", config_layout:"Layout", config_scenes:"Visa bara dessa scenarier (tomt = alla)", config_accent:"Accentfärg", config_default_tab:"Startflik", config_show_saved:"Visa sparade grupper", config_language:"Språk",
+  new_group:"Ny grupp", show_on_card:"Visa på korten", edit_json:"Redigera som JSON", edit_visual:"Visuell redigering", config_entity:"Högtalare", config_title:"Titel", config_columns:"Kolumner", config_style:"Stil", config_tabs:"Flikar", config_edit:"Visa redigering", config_layout:"Layout", config_scenes:"Visa bara dessa scenarier (tomt = alla)", config_accent:"Accentfärg", config_default_tab:"Startflik", config_show_saved:"Visa sparade grupper", config_language:"Språk",
 },
 en: {
   loading:"Loading…", not_loaded:"The Navet Sonos integration is not installed or started yet.", now:"Now playing", rooms:"Rooms & groups", scenes:"Scenes", browse:"Browse", schedule:"Schedule", overview:"Overview",
@@ -54,7 +54,7 @@ en: {
   favorites_hint:"Tip: everything saved as a Sonos favorite (Spotify, Apple Music, TuneIn …) is under Favorites.", activated:"Activated", saved:"Saved", error:"Something went wrong", admin_only:"Administrator required",
   none_selected:"Select at least one room", test_ok:"Sent", scene_count:"scenes", no_scenes:"No scenes yet. Create your first!", no_schedules:"No schedules yet.", no_groups:"No saved groups.",
   hint_group_tap:"Tap a room to add it to the group.", warn_actions:"The actions could not be validated", show_all:"Show all", hide:"Hide", more:"More", transport:"Playback",
-  new_group:"New group", show_on_card:"Show on cards", config_entity:"Speaker", config_title:"Title", config_columns:"Columns", config_style:"Style", config_tabs:"Tabs", config_edit:"Show editing", config_layout:"Layout", config_scenes:"Only show these scenes (empty = all)", config_accent:"Accent color", config_default_tab:"Start tab", config_show_saved:"Show saved groups", config_language:"Language",
+  new_group:"New group", show_on_card:"Show on cards", edit_json:"Edit as JSON", edit_visual:"Visual editor", config_entity:"Speaker", config_title:"Title", config_columns:"Columns", config_style:"Style", config_tabs:"Tabs", config_edit:"Show editing", config_layout:"Layout", config_scenes:"Only show these scenes (empty = all)", config_accent:"Accent color", config_default_tab:"Start tab", config_show_saved:"Show saved groups", config_language:"Language",
 }};
 const DAYS = { sv:["Mån","Tis","Ons","Tors","Fre","Lör","Sön"], en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], de:["Mo","Di","Mi","Do","Fr","Sa","So"], nb:["Man","Tir","Ons","Tor","Fre","Lør","Søn"], da:["Man","Tir","Ons","Tor","Fre","Lør","Søn"], fi:["Ma","Ti","Ke","To","Pe","La","Su"], fr:["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"], es:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"] };
 
@@ -912,7 +912,7 @@ class EditorView extends View {
   }
   tActions() {
     const block = (key, label) => `<div class="fld"><label class="lbl">${esc(this.t(label))}</label>${this.isl("act_" + key, "actions", this.seq[key], (v) => { this.seq[key] = Array.isArray(v) ? v : []; }, { action: {} })}</div>`;
-    return `<p class="sub">${esc(this.t("actions_help"))}</p>${block("before", "actions_before")}${block("after", "actions_after")}`;
+    return `<p class="sub">${esc(this.t("actions_help"))} <button class="btn flat sm" data-click="actjson">${esc(this.t(this.actJson ? "edit_visual" : "edit_json"))}</button></p>${block("before", "actions_before")}${block("after", "actions_after")}`;
   }
   tTrigger() {
     const tr = this.draft.trigger, c = this.draft.condition;
@@ -947,7 +947,7 @@ class EditorView extends View {
       if (!cfg) return;
       c.textContent = "";
       let el;
-      if (hasHaForm()) {
+      if (hasHaForm() && !(cfg.kind === "actions" && this.actJson)) {
         el = document.createElement("ha-form");
         el.hass = this.hass; el.data = { value: cfg.value }; el.schema = [{ name: "value", selector: cfg.selector }]; el.computeLabel = () => cfg.label || "";
         el.addEventListener("value-changed", (ev) => { ev.stopPropagation(); cfg.onChange(ev.detail.value.value); });
@@ -997,6 +997,7 @@ class EditorView extends View {
     switch (a) {
       case "close": this.h.close(); return true;
       case "tab": this.tab = el.dataset.t; this.bump(); return true;
+      case "actjson": this.actJson = !this.actJson; this.bump(); return true;
       case "seticon": d.icon = el.dataset.v; this.bump(); return true;
       case "setcolor": d.color = el.dataset.v; this.bump(); return true;
       case "fromcur": this.fromCurrent(); return true;
@@ -1059,7 +1060,16 @@ class EditorView extends View {
 }
 
 class NavetEditor extends NavetHost {
-  constructor() { super(); const st = document.createElement("style"); st.textContent = EDITOR_CSS; this.shadowRoot.appendChild(st); this.addEventListener("keydown", (e) => { if (e.key === "Escape") this.close(); }); }
+  constructor() { super(); const st = document.createElement("style"); st.textContent = EDITOR_CSS; this.shadowRoot.appendChild(st); this.addEventListener("keydown", (e) => { if (e.key === "Escape") this.close(); });
+    // The editor lives in document.body, outside <home-assistant>, so dialogs that HA's own
+    // selectors open (e.g. "add action") never reach HA's dialog manager. Forward them.
+    this.addEventListener("show-dialog", (e) => {
+      const ha = document.querySelector("home-assistant");
+      if (!ha) return;
+      e.stopPropagation();
+      ha.dispatchEvent(new CustomEvent("show-dialog", { detail: e.detail, bubbles: true, composed: true }));
+    });
+  }
   start(mode, item) { this.view = new EditorView(this, mode, item); this._sig = null; this.requestRender(); }
   views() { return this.view ? [this.view] : []; }
   hostSig() { return ""; }
@@ -1341,6 +1351,7 @@ input[type=range]:disabled{opacity:.35}
 @media(max-width:480px){.np-main{flex-direction:column;align-items:flex-start}.art{width:100%;height:auto;aspect-ratio:1;max-height:300px}.vrow .vname{min-width:60px;max-width:90px}}
 `;
 const EDITOR_CSS = `
+div.overlay.overlay{z-index:100}
 .overlay{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px}
 .dlg{background:var(--ns-card);color:var(--ns-text);border-radius:22px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:94vh}
 .dlg.wide{width:min(780px,100%);padding:0;gap:0;overflow:hidden}.dlg h3{margin:0;font-size:19px}.dlg p{margin:0}
