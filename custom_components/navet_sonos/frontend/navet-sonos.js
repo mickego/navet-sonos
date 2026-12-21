@@ -3,7 +3,7 @@
 "use strict";
 if (window.__navetSonosLoaded) return;
 window.__navetSonosLoaded = true;
-const VERSION = "1.1.3";
+const VERSION = "1.2.0";
 const DOMAIN = "navet_sonos";
 
 /* ------------------------------------------------------------------ i18n */
@@ -1267,9 +1267,9 @@ input,select,textarea{font:inherit;color:inherit}
 .row{display:flex;gap:8px;align-items:center}.row.wrap{flex-wrap:wrap}.row.between{justify-content:space-between}.row.end{justify-content:flex-end}
 .txt{width:100%;min-height:38px;padding:8px 12px;border-radius:12px;border:1px solid var(--ns-line);background:var(--ns-fill);outline:none;transition:.15s}
 .txt:focus{border-color:var(--ns-accent);background:transparent}textarea.txt{resize:vertical;line-height:1.4}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}.txt.bad{border-color:var(--error-color,#e45)}
-select.txt{appearance:auto}
+select.txt{appearance:auto}select option,select optgroup{background-color:var(--card-background-color,#1e1e1e);color:var(--primary-text-color,#e6e6e6)}select option:checked{background-color:var(--ns-accent);color:var(--text-primary-color,#fff)}
 .sel{display:inline-flex;align-items:center;gap:6px;background:var(--ns-fill);border-radius:19px;padding:0 6px 0 12px;height:38px}
-.sel select{background:transparent;border:0;outline:none;height:36px;max-width:220px;color:inherit}.sel select option{color:#000}
+.sel select{background:transparent;border:0;outline:none;height:36px;max-width:220px;color:inherit}
 /* sliders */
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer;--v:50%;touch-action:pan-y}
 input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:6px;background:linear-gradient(to right,var(--ns-accent) var(--v),var(--ns-fill2) var(--v))}
@@ -1351,6 +1351,7 @@ input[type=range]:disabled{opacity:.35}
 @media(max-width:480px){.np-main{flex-direction:column;align-items:flex-start}.art{width:100%;height:auto;aspect-ratio:1;max-height:300px}.vrow .vname{min-width:60px;max-width:90px}}
 `;
 const EDITOR_CSS = `
+select option,select optgroup{background-color:var(--card-background-color,#1e1e1e);color:var(--primary-text-color,#e6e6e6)}select option:checked{background-color:var(--ns-accent);color:var(--text-primary-color,#fff)}
 div.overlay.overlay{z-index:100}
 .overlay{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:12px}
 .dlg{background:var(--ns-card);color:var(--ns-text);border-radius:22px;padding:20px;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.5);max-height:94vh}
