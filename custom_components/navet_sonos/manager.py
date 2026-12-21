@@ -8,10 +8,10 @@ from datetime import date, datetime, time, timedelta
 import logging
 from typing import Any
 import uuid
+from urllib.parse import urlparse
 
 import voluptuous as vol
 
-from homeassistant.components import tts
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import Context, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
@@ -54,6 +54,37 @@ def _unique(items: list[str]) -> list[str]:
         if item and item not in seen:
             seen.append(item)
     return seen
+
+
+# Share links Sonos/HA resolve themselves - never rewrite these.
+SHARE_HOSTS = (
+    "spotify.com", "spotify.link", "apple.com", "deezer.com", "deezer.page.link",
+    "tidal.com", "sonos.link", "sonos.com",
+)
+
+
+def radio_uri(url: str, ha_host: str | None = None) -> str | None:
+    """Return a Sonos radio URI for a plain stream URL, or None if it should be left alone.
+
+    Home Assistant's Sonos player plays a bare http(s) URL as a *track*, which fails for
+    endless web-radio streams. Sonos needs the x-rincon-mp3radio:// (or hls-radio://) scheme.
+    """
+    try:
+        parsed = urlparse(url.strip())
+    except ValueError:
+        return None
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    host = (parsed.hostname or "").lower()
+    if any(host == h or host.endswith("." + h) for h in SHARE_HOSTS):
+        return None
+    if ha_host and host == ha_host.lower():
+        return None
+    if parsed.path.lower().endswith((".pls", ".m3u", ".asx")):
+        return None  # playlist files cannot be played directly
+    rest = url.strip().split("//", 1)[1]
+    scheme = "hls-radio" if parsed.path.lower().endswith(".m3u8") else "x-rincon-mp3radio"
+    return f"{scheme}://{rest}"
 
 
 class NavetSonosManager:
@@ -302,10 +333,13 @@ class NavetSonosManager:
             if not engine:
                 raise ServiceValidationError("No TTS engine found. Set one in the Navet Sonos options.")
             try:
+                # Imported lazily: the tts package needs requirements that only exist once a TTS integration is set up.
+                from homeassistant.components import tts
+
                 media = tts.generate_media_source_id(
                     self.hass, text, engine=engine, language=language, cache=False
                 )
-            except (HomeAssistantError, KeyError) as err:
+            except (HomeAssistantError, KeyError, ImportError) as err:
                 raise ServiceValidationError(f"TTS failed: {err!r}") from err
         data = {"media_content_id": media, "media_content_type": "music", "announce": True}
         if volume is not None:
@@ -491,6 +525,43 @@ class NavetSonosManager:
         except HomeAssistantError as err:
             _LOGGER.warning("Scene %s speech failed: %s", name, err)
 
+    def _report_error(self, message: str) -> None:
+        """Make a failure visible (log, status and a persistent notification)."""
+        self.status["last_error"] = {"message": message, "at": dt_util.utcnow().isoformat()}
+        try:
+            from homeassistant.components import persistent_notification
+
+            persistent_notification.async_create(
+                self.hass, message, title="Navet Sonos", notification_id=f"{DOMAIN}_error"
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        self.notify()
+
+    def _ha_host(self) -> str | None:
+        try:
+            from homeassistant.helpers.network import get_url
+
+            return urlparse(get_url(self.hass, allow_external=True)).hostname
+        except Exception:  # noqa: BLE001
+            return None
+
+    async def async_play_media(
+        self, entity_id: str, media_id: str, media_type: str = "music", enqueue: str | None = None
+    ) -> None:
+        """Play media on a Sonos player; plain stream URLs are played as web radio."""
+        base: dict[str, Any] = {"entity_id": entity_id, "media_content_id": media_id, "media_content_type": media_type or "music"}
+        if enqueue:
+            base["enqueue"] = enqueue
+        radio = radio_uri(media_id, self._ha_host()) if (media_type or "music") in ("music", "") and not enqueue else None
+        if radio:
+            try:
+                await self._call("media_player", "play_media", {**base, "media_content_id": radio})
+                return
+            except HomeAssistantError as err:
+                _LOGGER.debug("Radio URI %s failed (%s), retrying as plain URL", radio, err)
+        await self._call("media_player", "play_media", base)
+
     async def _apply_source(self, scene: dict[str, Any], coordinator: str) -> None:
         src = scene["source"]
         kind = src["type"]
@@ -500,14 +571,9 @@ class NavetSonosManager:
             elif kind == "source" and src["source"]:
                 await self._call("media_player", "select_source", {"entity_id": coordinator, "source": src["source"]})
             elif kind == "media" and src["media_content_id"]:
-                data: dict[str, Any] = {
-                    "entity_id": coordinator,
-                    "media_content_id": src["media_content_id"],
-                    "media_content_type": src["media_content_type"] or "music",
-                }
-                if src["enqueue"]:
-                    data["enqueue"] = src["enqueue"]
-                await self._call("media_player", "play_media", data)
+                await self.async_play_media(
+                    coordinator, src["media_content_id"], src["media_content_type"] or "music", src["enqueue"] or None
+                )
             if kind in ("source", "media"):
                 if src["shuffle"] is not None:
                     await self._call("media_player", "shuffle_set", {"entity_id": coordinator, "shuffle": src["shuffle"]})
@@ -515,6 +581,7 @@ class NavetSonosManager:
                     await self._call("media_player", "repeat_set", {"entity_id": coordinator, "repeat": src["repeat"]})
         except HomeAssistantError as err:
             _LOGGER.warning("Scene %s: could not start source: %s", scene["name"], err)
+            self._report_error(f"{scene['name']}: {err}")
 
     # ----------------------------------------------------------------- groups
     async def async_activate_group(self, ref: str) -> None:

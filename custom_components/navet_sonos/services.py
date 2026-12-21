@@ -16,7 +16,7 @@ from .manager import NavetSonosManager
 SERVICES = (
     "activate_scene", "activate_group", "group", "ungroup", "ungroup_all", "party_mode",
     "pause_all", "group_volume", "announce", "snapshot_scene", "sleep_timer",
-    "cancel_sleep_timer", "start_timer", "cancel_timers", "run_schedule",
+    "cancel_sleep_timer", "start_timer", "cancel_timers", "run_schedule", "play_media",
 )
 
 
@@ -66,6 +66,13 @@ def async_register_services(hass: HomeAssistant) -> None:
             media_id=call.data.get("media_id"),
         )
         return {"spoken_text": text}
+
+    async def play_media(call: ServiceCall) -> None:
+        mgr = _manager(hass)
+        for entity_id in call.data["entity_id"]:
+            await mgr.async_play_media(
+                entity_id, call.data["media_content_id"], call.data.get("media_content_type", "music"), call.data.get("enqueue")
+            )
 
     async def snapshot_scene(call: ServiceCall) -> dict[str, Any]:
         manager = _manager(hass)
@@ -122,6 +129,15 @@ def async_register_services(hass: HomeAssistant) -> None:
             vol.Optional("media_id"): cv.string,
         }),
         supports_response=SupportsResponse.OPTIONAL,
+    )
+    reg(
+        DOMAIN, "play_media", play_media,
+        vol.Schema({
+            vol.Required("entity_id"): ents,
+            vol.Required("media_content_id"): cv.string,
+            vol.Optional("media_content_type", default="music"): cv.string,
+            vol.Optional("enqueue"): vol.In(["add", "next", "play", "replace"]),
+        }),
     )
     reg(
         DOMAIN, "snapshot_scene", snapshot_scene,

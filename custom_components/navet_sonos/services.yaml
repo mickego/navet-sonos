@@ -173,3 +173,26 @@ run_schedule:
       required: true
       selector:
         text:
+
+play_media:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          domain: media_player
+          integration: sonos
+          multiple: true
+    media_content_id:
+      required: true
+      example: "https://example.com/radio.mp3"
+      selector:
+        text:
+    media_content_type:
+      default: music
+      selector:
+        text:
+    enqueue:
+      selector:
+        select:
+          options: [add, next, play, replace]

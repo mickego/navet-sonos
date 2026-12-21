@@ -3,7 +3,7 @@
 "use strict";
 if (window.__navetSonosLoaded) return;
 window.__navetSonosLoaded = true;
-const VERSION = "1.1.0";
+const VERSION = "1.1.2";
 const DOMAIN = "navet_sonos";
 
 /* ------------------------------------------------------------------ i18n */
@@ -681,7 +681,7 @@ class BrowserView extends View {
   linkPlay() {
     const v = (this.h._root.querySelector("#blink") || {}).value || this.link;
     if (!v.trim()) return true;
-    this.media("play_media", this.targetEntity(), { media_content_id: v.trim(), media_content_type: "music" });
+    this.svc("play_media", { entity_id: this.targetEntity(), media_content_id: v.trim(), media_content_type: "music" });
     this.h.toast(this.t("activated"));
     return true;
   }
@@ -693,7 +693,7 @@ class BrowserView extends View {
   play(item, enqueue) {
     const data = { media_content_id: item.media_content_id, media_content_type: item.media_content_type };
     if (enqueue === "add") data.enqueue = "add";
-    this.media("play_media", this.targetEntity(), data);
+    this.svc("play_media", { entity_id: this.targetEntity(), ...data });
     this.h.toast(`${this.t(enqueue === "add" ? "queue" : "play")}: ${item.title}`);
   }
 }
