@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "navet_sonos"
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 
 STORAGE_KEY = "navet_sonos.data"
 STORAGE_VERSION = 1

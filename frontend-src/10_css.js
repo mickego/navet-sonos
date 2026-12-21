@@ -34,7 +34,7 @@ input,select,textarea{font:inherit;color:inherit}
 .row{display:flex;gap:8px;align-items:center}.row.wrap{flex-wrap:wrap}.row.between{justify-content:space-between}.row.end{justify-content:flex-end}
 .txt{width:100%;min-height:38px;padding:8px 12px;border-radius:12px;border:1px solid var(--ns-line);background:var(--ns-fill);outline:none;transition:.15s}
 .txt:focus{border-color:var(--ns-accent);background:transparent}textarea.txt{resize:vertical;line-height:1.4}.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}.txt.bad{border-color:var(--error-color,#e45)}
-select.txt{appearance:auto}select option,select optgroup{background-color:var(--card-background-color,#1e1e1e);color:var(--primary-text-color,#e6e6e6)}select option:checked{background-color:var(--ns-accent);color:var(--text-primary-color,#fff)}
+select.txt{appearance:auto}.modes{margin:8px 0}.ritem .bthumb{background-size:contain;background-repeat:no-repeat;background-position:center;background-color:var(--ns-fill)}.ritem .btitle{display:flex;flex-direction:column;min-width:0}.ritem .btitle b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.radio .chips{margin:10px 0}select option,select optgroup{background-color:var(--card-background-color,#1e1e1e);color:var(--primary-text-color,#e6e6e6)}select option:checked{background-color:var(--ns-accent);color:var(--text-primary-color,#fff)}
 .sel{display:inline-flex;align-items:center;gap:6px;background:var(--ns-fill);border-radius:19px;padding:0 6px 0 12px;height:38px}
 .sel select{background:transparent;border:0;outline:none;height:36px;max-width:220px;color:inherit}
 /* sliders */

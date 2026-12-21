@@ -50,7 +50,7 @@ Common options: `accent` (CSS colour), `language` (`auto`, `sv`, `en`, `de`, `nb
 Create them with the ✎ button on the scenes card. A scenario contains:
 
 * **Rooms & volume** – which rooms form the group, main room, optional per-room volume, soft start, "remove other rooms from the group", "pause other groups".
-* **Source** – keep playing, pause, a Sonos source/favourite, or any media picked from the media browser or pasted as a link (Spotify, Apple Music, Deezer, Tidal, Sonos share links, web-radio / stream URLs). Shuffle and repeat can be set.
+* **Source** – keep playing, pause, a Sonos source/favourite, or any media picked from the media browser or pasted as a link (Spotify, Apple Music, Deezer, Tidal, Sonos share links, web-radio / stream URLs). A built-in **web-radio catalogue** (powered by radio-browser.info, searchable by name, country and genre) is available in the Browse tab and via *Choose web radio* in the scene editor. Shuffle and repeat can be set.
 * **Speech** – before or after the music starts, on chosen speakers and volume. Build the text from parts (text, entity, template, time, date, greeting, weather) or write a free Jinja template.
 * **Actions** – the native action editor, run before and/or after.
 
@@ -110,3 +110,8 @@ Home Assistant's Sonos integration does not expose third-party music services fo
 ## License
 
 MIT
+
+
+### Web radio
+
+The *Web radio* mode in the Browse tab searches the free [radio-browser.info](https://www.radio-browser.info) directory. Stations are played on Sonos using the radio URI scheme (`x-rincon-mp3radio://`), playlist files (.pls/.m3u) and redirects are resolved first. Home Assistant needs internet access to radio-browser.info for the search. The `navet_sonos/radio_search` WebSocket command and the `navet_sonos.play_media` service are available for custom use.

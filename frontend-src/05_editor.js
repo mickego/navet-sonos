@@ -112,7 +112,7 @@ class EditorView extends View {
     if (s.type === "source") body = this.field(this.t("source"), `<select class="txt" data-change="set" data-path="source/source"><option value="">–</option>${srcs.map((x) => `<option ${s.source === x ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`) + `<input class="txt" data-input="set" data-path="source/source" value="${esc(s.source)}" placeholder="Radio, Spotify, Line-in …">`;
     if (s.type === "media") body = `${s.media_content_id ? `<div class="chosen">${s.thumbnail ? `<img src="${esc(s.thumbnail)}" alt="">` : icon("mdi:music-circle")}<div><b>${esc(s.title || s.media_content_id)}</b><span class="sub small">${esc(s.media_content_id)}</span></div><button class="ib sm" data-click="clearmedia">${icon("mdi:close")}</button></div>` : ""}
       ${this.field(this.t("link_or_url"), `<div class="row"><input class="txt" data-input="medialink" value="${esc(s.media_content_id)}" placeholder="https://open.spotify.com/…"><button class="btn flat" data-click="usemedialink">${esc(this.t("ok"))}</button></div><span class="sub small">${esc(this.t("link_help"))}</span>`)}
-      <button class="btn solid" data-click="pick">${icon("mdi:folder-music")}${esc(this.t("pick_from_browser"))}</button>`;
+      <div class="row"><button class="btn solid" data-click="pick">${icon("mdi:folder-music")}${esc(this.t("pick_from_browser"))}</button><button class="btn solid" data-click="pickradio">${icon("mdi:radio-tower")}${esc(this.t("pick_radio"))}</button></div>`;
     const tri = (path, val, opts) => `<select class="txt" data-change="set" data-path="${path}" data-type="tri">${opts.map(([v, l]) => `<option value="${v}" ${String(val ?? "") === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
     const extra = ["source", "media"].includes(s.type) ? `<div class="grid2">${this.field(this.t("shuffle"), tri("source/shuffle", s.shuffle, [["", this.t("unchanged")], ["true", this.t("on")], ["false", this.t("off")]]))}
       ${this.field(this.t("repeat"), tri("source/repeat", s.repeat, [["", this.t("unchanged")], ["off", this.t("off")], ["all", this.t("all")], ["one", this.t("one")]]))}</div>` : "";
@@ -237,6 +237,7 @@ class EditorView extends View {
       case "setcolor": d.color = el.dataset.v; this.bump(); return true;
       case "fromcur": this.fromCurrent(); return true;
       case "pick": this.startPick(); return true;
+      case "pickradio": this.startPick("radio"); return true;
       case "unpick": this.picking = false; this.h.pickCallback = null; this.h.pickTarget = null; this.bump(); return true;
       case "clearmedia": Object.assign(d.source, { media_content_id: "", title: "", thumbnail: "" }); this.bump(); return true;
       case "usemedialink": { const v = (this.h.shadowRoot.querySelector('[data-input="medialink"]') || {}).value || ""; if (v.trim()) Object.assign(d.source, { media_content_id: v.trim(), media_content_type: "music", title: v.trim().replace(/^https?:\/\//, "").slice(0, 60), thumbnail: "" }); this.bump(); return true; }
@@ -251,8 +252,9 @@ class EditorView extends View {
     }
     return false;
   }
-  startPick() {
+  startPick(mode = "sonos") {
     this.browser = new BrowserView(this.h);
+    this.browser.mode = mode;
     this.picking = true;
     this.h.pickTarget = this.draft.coordinator || null;
     this.h.pickCallback = (m) => {

@@ -8,6 +8,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from .const import DOMAIN, SIGNAL_UPDATED
@@ -40,7 +41,7 @@ def async_register_websocket(hass: HomeAssistant) -> None:
     for cmd in (
         ws_subscribe, ws_save_scene, ws_delete_scene, ws_save_group, ws_delete_group,
         ws_save_schedule, ws_delete_schedule, ws_reorder, ws_snapshot, ws_services,
-        ws_preview_speech,
+        ws_preview_speech, ws_radio_search,
     ):
         websocket_api.async_register_command(hass, cmd)
 
@@ -162,3 +163,24 @@ async def ws_preview_speech(hass, connection, msg, manager) -> None:
     speech = normalize_speech(msg["speech"])
     text = await async_render_speech(hass, speech, speech.get("language") or None)
     connection.send_result(msg["id"], {"text": text})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "navet_sonos/radio_search",
+    vol.Optional("query", default=""): str,
+    vol.Optional("country", default="auto"): str,
+    vol.Optional("tag", default=""): str,
+})
+@websocket_api.async_response
+async def ws_radio_search(hass, connection, msg) -> None:
+    from .radio import async_search
+
+    country = msg["country"]
+    if country == "auto":
+        country = (hass.config.country or "").upper()
+    try:
+        stations = await async_search(hass, msg["query"], country, msg["tag"])
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "radio_unavailable", str(err))
+        return
+    connection.send_result(msg["id"], {"stations": stations, "country": country})

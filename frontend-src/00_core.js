@@ -3,7 +3,7 @@
 "use strict";
 if (window.__navetSonosLoaded) return;
 window.__navetSonosLoaded = true;
-const VERSION = "1.2.1";
+const VERSION = "1.3.0";
 const DOMAIN = "navet_sonos";
 
 /* ------------------------------------------------------------------ i18n */
@@ -30,7 +30,7 @@ sv: {
   favorites_hint:"Tips: allt du sparat som Sonos-favorit (Spotify, Apple Music, TuneIn m.fl.) finns under Favoriter.", activated:"Aktiverat", saved:"Sparat", error:"Något gick fel", admin_only:"Kräver administratör",
   none_selected:"Välj minst ett rum", test_ok:"Skickat", scene_count:"scenarier", no_scenes:"Inga scenarier ännu. Skapa ditt första!", no_schedules:"Inga scheman ännu.", no_groups:"Inga sparade grupper.",
   hint_group_tap:"Tryck på ett rum för att lägga till det i gruppen.", warn_actions:"Åtgärderna kunde inte valideras", show_all:"Visa alla", hide:"Dölj", more:"Mer", transport:"Uppspelning",
-  new_group:"Ny grupp", show_on_card:"Visa på korten", edit_json:"Redigera som JSON", edit_visual:"Visuell redigering", config_entity:"Högtalare", config_title:"Titel", config_columns:"Kolumner", config_style:"Stil", config_tabs:"Flikar", config_edit:"Visa redigering", config_layout:"Layout", config_scenes:"Visa bara dessa scenarier (tomt = alla)", config_accent:"Accentfärg", config_default_tab:"Startflik", config_show_saved:"Visa sparade grupper", config_language:"Språk",
+  new_group:"Ny grupp", show_on_card:"Visa på korten", edit_json:"Redigera som JSON", sonos_tab:"Sonos", radio:"Webbradio", radio_search:"Sök station…", radio_my_country:"Mitt land", radio_worldwide:"Hela världen", radio_none:"Inga stationer hittades", pick_radio:"Välj webbradio", edit_visual:"Visuell redigering", config_entity:"Högtalare", config_title:"Titel", config_columns:"Kolumner", config_style:"Stil", config_tabs:"Flikar", config_edit:"Visa redigering", config_layout:"Layout", config_scenes:"Visa bara dessa scenarier (tomt = alla)", config_accent:"Accentfärg", config_default_tab:"Startflik", config_show_saved:"Visa sparade grupper", config_language:"Språk",
 },
 en: {
   loading:"Loading…", not_loaded:"The Navet Sonos integration is not installed or started yet.", now:"Now playing", rooms:"Rooms & groups", scenes:"Scenes", browse:"Browse", schedule:"Schedule", overview:"Overview",
@@ -54,7 +54,7 @@ en: {
   favorites_hint:"Tip: everything saved as a Sonos favorite (Spotify, Apple Music, TuneIn …) is under Favorites.", activated:"Activated", saved:"Saved", error:"Something went wrong", admin_only:"Administrator required",
   none_selected:"Select at least one room", test_ok:"Sent", scene_count:"scenes", no_scenes:"No scenes yet. Create your first!", no_schedules:"No schedules yet.", no_groups:"No saved groups.",
   hint_group_tap:"Tap a room to add it to the group.", warn_actions:"The actions could not be validated", show_all:"Show all", hide:"Hide", more:"More", transport:"Playback",
-  new_group:"New group", show_on_card:"Show on cards", edit_json:"Edit as JSON", edit_visual:"Visual editor", config_entity:"Speaker", config_title:"Title", config_columns:"Columns", config_style:"Style", config_tabs:"Tabs", config_edit:"Show editing", config_layout:"Layout", config_scenes:"Only show these scenes (empty = all)", config_accent:"Accent color", config_default_tab:"Start tab", config_show_saved:"Show saved groups", config_language:"Language",
+  new_group:"New group", show_on_card:"Show on cards", edit_json:"Edit as JSON", sonos_tab:"Sonos", radio:"Web radio", radio_search:"Search station…", radio_my_country:"My country", radio_worldwide:"Worldwide", radio_none:"No stations found", pick_radio:"Pick web radio", edit_visual:"Visual editor", config_entity:"Speaker", config_title:"Title", config_columns:"Columns", config_style:"Style", config_tabs:"Tabs", config_edit:"Show editing", config_layout:"Layout", config_scenes:"Only show these scenes (empty = all)", config_accent:"Accent color", config_default_tab:"Start tab", config_show_saved:"Show saved groups", config_language:"Language",
 }};
 const DAYS = { sv:["Mån","Tis","Ons","Tors","Fre","Lör","Sön"], en:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], de:["Mo","Di","Mi","Do","Fr","Sa","So"], nb:["Man","Tir","Ons","Tor","Fre","Lør","Søn"], da:["Man","Tir","Ons","Tor","Fre","Lør","Søn"], fi:["Ma","Ti","Ke","To","Pe","La","Su"], fr:["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"], es:["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"] };
 
